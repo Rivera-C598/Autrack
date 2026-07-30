@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Cancel Booking{% endblock %}
+{% block content %}
+<h2 class="mb-3">Cancel Booking</h2>
+<p>Cancel booking for <strong>{{ booking.classroom }}</strong> on <strong>{{ booking.date }}</strong>,
+    {{ booking.start_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Cancel</button>
+    <a href="{% url 'booking_list' %}" class="btn btn-secondary">Back</a>
+</form>
+{% endblock %}

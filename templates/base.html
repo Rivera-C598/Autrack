@@ -11,7 +11,9 @@
     <div class="container">
         <a class="navbar-brand" href="{% url 'dashboard' %}">AuTrack</a>
         {% if user.is_authenticated %}
-        <a class="nav-link text-light" href="{% url 'classroom_list' %}">Classrooms</a>
+        <a class="nav-link text-light d-inline" href="{% url 'classroom_list' %}">Classrooms</a>
+        <a class="nav-link text-light d-inline" href="{% url 'classroom_availability' %}">Availability</a>
+        <a class="nav-link text-light d-inline" href="{% url 'booking_list' %}">My Bookings</a>
         {% endif %}
         <div class="d-flex">
             {% if user.is_authenticated %}

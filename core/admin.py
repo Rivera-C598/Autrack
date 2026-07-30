@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User, Department, Building, Classroom, Report, ReportDetail
+from .models import User, Department, Building, Classroom, Report, ReportDetail, Booking
 
 
 @admin.register(User)
@@ -36,3 +36,9 @@ class ReportAdmin(admin.ModelAdmin):
 @admin.register(ReportDetail)
 class ReportDetailAdmin(admin.ModelAdmin):
     list_display = ('report', 'classroom')
+
+
+@admin.register(Booking)
+class BookingAdmin(admin.ModelAdmin):
+    list_display = ('classroom', 'booked_by', 'date', 'start_time', 'end_time', 'status')
+    list_filter = ('status', 'date', 'classroom')

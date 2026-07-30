@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Bookings</h2>
+    <a href="{% url 'booking_create' %}" class="btn btn-primary">Book a Room</a>
+</div>
+
+{% if bookings %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Classroom</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Purpose</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.classroom }}</td>
+            <td>{{ b.date }}</td>
+            <td>{{ b.start_time|time:"g:i A" }} - {{ b.end_time|time:"g:i A" }}</td>
+            <td>{{ b.purpose|default:"-" }}</td>
+            <td>
+                {% if b.status == 'confirmed' %}<span class="badge bg-success">Confirmed</span>
+                {% else %}<span class="badge bg-secondary">Cancelled</span>{% endif %}
+            </td>
+            <td>
+                {% if b.status == 'confirmed' %}
+                <a href="{% url 'booking_cancel' b.id %}" class="btn btn-sm btn-outline-danger">Cancel</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">No bookings yet.</p>
+{% endif %}
+{% endblock %}

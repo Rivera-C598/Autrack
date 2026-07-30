@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-from .models import Classroom, User
+from .models import Booking, Classroom, User
 
 
 class RegisterForm(UserCreationForm):
@@ -30,3 +30,44 @@ class ClassroomForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-select' if field.widget.__class__.__name__ == 'Select' else 'form-control'
+
+
+class BookingForm(forms.ModelForm):
+    class Meta:
+        model = Booking
+        fields = ('classroom', 'date', 'start_time', 'end_time', 'purpose')
+        widgets = {
+            'date': forms.DateInput(attrs={'type': 'date'}),
+            'start_time': forms.TimeInput(attrs={'type': 'time'}),
+            'end_time': forms.TimeInput(attrs={'type': 'time'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['classroom'].queryset = Classroom.objects.filter(status='active')
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-select' if field.widget.__class__.__name__ == 'Select' else 'form-control'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        classroom = cleaned_data.get('classroom')
+        date = cleaned_data.get('date')
+        start_time = cleaned_data.get('start_time')
+        end_time = cleaned_data.get('end_time')
+
+        if start_time and end_time and start_time >= end_time:
+            raise forms.ValidationError('End time must be after start time.')
+
+        if classroom and date and start_time and end_time:
+            conflicts = Booking.objects.filter(
+                classroom=classroom, date=date, status='confirmed',
+                start_time__lt=end_time, end_time__gt=start_time,
+            )
+            if self.instance.pk:
+                conflicts = conflicts.exclude(pk=self.instance.pk)
+            if conflicts.exists():
+                raise forms.ValidationError(
+                    f'{classroom} is already booked on {date} during that time.'
+                )
+
+        return cleaned_data

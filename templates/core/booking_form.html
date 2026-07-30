@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Book a Room{% endblock %}
+{% block content %}
+<h2 class="mb-3">Book a Room</h2>
+<form method="post" class="col-md-6">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field.errors }}
+            {{ field }}
+        </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Book</button>
+    <a href="{% url 'booking_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

@@ -67,3 +67,18 @@ class ReportDetail(models.Model):
 
     class Meta:
         unique_together = ('report', 'classroom')
+
+
+class Booking(models.Model):
+    STATUS_CHOICES = (('confirmed', 'Confirmed'), ('cancelled', 'Cancelled'))
+    classroom = models.ForeignKey(Classroom, on_delete=models.PROTECT, related_name='bookings')
+    booked_by = models.ForeignKey('User', on_delete=models.PROTECT, related_name='bookings')
+    date = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    purpose = models.CharField(max_length=150, null=True, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='confirmed')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.classroom} on {self.date} {self.start_time}-{self.end_time}'

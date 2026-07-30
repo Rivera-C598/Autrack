@@ -1,12 +1,12 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db import connection
+from django.db import connection, transaction
 from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 
-from .forms import ClassroomForm, RegisterForm
-from .models import Classroom, Department, Building, Report
+from .forms import BookingForm, ClassroomForm, RegisterForm
+from .models import Booking, Classroom, Department, Building, Report
 
 
 def _dictfetchall(cursor):
@@ -103,3 +103,69 @@ def classroom_delete(request, pk):
         messages.success(request, 'Classroom deleted.')
         return redirect('classroom_list')
     return render(request, 'core/classroom_confirm_delete.html', {'classroom': classroom})
+
+
+# -------------------------
+# Booking views
+# -------------------------
+
+@login_required
+def booking_list(request):
+    bookings = Booking.objects.filter(booked_by=request.user).select_related('classroom').order_by('-date', '-start_time')
+    return render(request, 'core/booking_list.html', {'bookings': bookings})
+
+
+@login_required
+def booking_create(request):
+    if request.method == 'POST':
+        form = BookingForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                d = form.cleaned_data
+                # Re-check for conflicts inside the transaction, row-locked,
+                # so two simultaneous submissions for the same slot can't both succeed.
+                conflicts = Booking.objects.select_for_update().filter(
+                    classroom=d['classroom'], date=d['date'], status='confirmed',
+                    start_time__lt=d['end_time'], end_time__gt=d['start_time'],
+                )
+                if conflicts.exists():
+                    form.add_error(None, f"{d['classroom']} was just booked for that time by someone else.")
+                else:
+                    booking = form.save(commit=False)
+                    booking.booked_by = request.user
+                    booking.save()
+                    messages.success(request, 'Room booked.')
+                    return redirect('booking_list')
+    else:
+        form = BookingForm()
+    return render(request, 'core/booking_form.html', {'form': form})
+
+
+@login_required
+def booking_cancel(request, pk):
+    booking = get_object_or_404(Booking, pk=pk, booked_by=request.user)
+    if request.method == 'POST':
+        booking.status = 'cancelled'
+        booking.save(update_fields=['status'])
+        messages.success(request, 'Booking cancelled.')
+        return redirect('booking_list')
+    return render(request, 'core/booking_confirm_cancel.html', {'booking': booking})
+
+
+@login_required
+def classroom_availability(request):
+    classroom_id = request.GET.get('classroom')
+    date = request.GET.get('date')
+    bookings = []
+    classroom = None
+    if classroom_id and date:
+        classroom = get_object_or_404(Classroom, pk=classroom_id)
+        bookings = Booking.objects.filter(
+            classroom=classroom, date=date, status='confirmed'
+        ).order_by('start_time')
+    return render(request, 'core/availability.html', {
+        'classrooms': Classroom.objects.filter(status='active'),
+        'classroom': classroom,
+        'date': date,
+        'bookings': bookings,
+    })

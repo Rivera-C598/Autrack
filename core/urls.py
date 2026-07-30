@@ -13,4 +13,9 @@ urlpatterns = [
     path('classrooms/add/', views.classroom_create, name='classroom_create'),
     path('classrooms/<int:pk>/edit/', views.classroom_update, name='classroom_update'),
     path('classrooms/<int:pk>/delete/', views.classroom_delete, name='classroom_delete'),
+    path('availability/', views.classroom_availability, name='classroom_availability'),
+
+    path('bookings/', views.booking_list, name='booking_list'),
+    path('bookings/add/', views.booking_create, name='booking_create'),
+    path('bookings/<int:pk>/cancel/', views.booking_cancel, name='booking_cancel'),
 ]

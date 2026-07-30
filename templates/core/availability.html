@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Room Availability{% endblock %}
+{% block content %}
+<h2 class="mb-3">Check Room Availability</h2>
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-auto">
+        <label class="form-label">Classroom</label>
+        <select name="classroom" class="form-select">
+            <option value="">-- select --</option>
+            {% for c in classrooms %}
+                <option value="{{ c.id }}" {% if classroom and classroom.id == c.id %}selected{% endif %}>{{ c }} ({{ c.building }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <label class="form-label">Date</label>
+        <input type="date" name="date" value="{{ date|default:'' }}" class="form-control">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Check</button>
+    </div>
+</form>
+
+{% if classroom %}
+    <h4>{{ classroom }} on {{ date }}</h4>
+    {% if bookings %}
+        <p>Booked slots:</p>
+        <ul class="list-group mb-3">
+            {% for b in bookings %}
+            <li class="list-group-item">{{ b.start_time|time:"g:i A" }} - {{ b.end_time|time:"g:i A" }} ({{ b.booked_by }})</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-success">No bookings yet — room is free the whole day.</p>
+    {% endif %}
+    <a href="{% url 'booking_create' %}" class="btn btn-outline-primary">Book this room</a>
+{% endif %}
+{% endblock %}
