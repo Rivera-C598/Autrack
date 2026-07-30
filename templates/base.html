@@ -36,11 +36,10 @@
         <a class="nav-link text-light d-inline" href="{% url 'classroom_availability' %}"><i class="bi bi-calendar-check"></i> Book a Room</a>
         {% endif %}
         <a class="nav-link text-light d-inline" href="{% url 'report_list' %}"><i class="bi bi-flag"></i> Reports</a>
-        <a class="nav-link text-light d-inline" href="{% url 'profile' %}"><i class="bi bi-person"></i> Profile</a>
         {% endif %}
         <div class="d-flex">
             {% if user.is_authenticated %}
-                <span class="navbar-text text-light me-3"><i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username }}</span>
+                <a href="{% url 'profile' %}" class="navbar-text text-light me-3 text-decoration-none"><i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username }}</a>
                 <form method="post" action="{% url 'logout' %}" class="d-inline">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
