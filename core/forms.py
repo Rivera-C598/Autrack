@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-from .models import Booking, Building, Classroom, Department, User
+from .models import Booking, Building, Classroom, Department, Report, User
 
 
 class RegisterForm(UserCreationForm):
@@ -102,3 +102,22 @@ class BookingForm(forms.ModelForm):
                 )
 
         return cleaned_data
+
+
+class ReportForm(forms.ModelForm):
+    classrooms = forms.ModelMultipleChoiceField(
+        queryset=Classroom.objects.all(),
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    class Meta:
+        model = Report
+        fields = ('report_type', 'description', 'classrooms')
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 4}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['report_type'].widget.attrs['class'] = 'form-select'
+        self.fields['description'].widget.attrs['class'] = 'form-control'

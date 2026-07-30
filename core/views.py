@@ -8,8 +8,8 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 
-from .forms import BookingForm, BuildingForm, ClassroomForm, DepartmentForm, RegisterForm
-from .models import Booking, Classroom, Department, Building, Report
+from .forms import BookingForm, BuildingForm, ClassroomForm, DepartmentForm, ReportForm, RegisterForm
+from .models import Booking, Classroom, Department, Building, Report, ReportDetail
 
 
 def _dictfetchall(cursor):
@@ -280,6 +280,46 @@ def booking_cancel(request, pk):
         messages.success(request, 'Booking cancelled.')
         return redirect('booking_list')
     return render(request, 'core/booking_confirm_cancel.html', {'booking': booking})
+
+
+# -------------------------
+# Report views
+# -------------------------
+
+@teacher_required
+def report_list(request):
+    reports = Report.objects.select_related('user').prefetch_related('details__classroom').order_by('-generated_date')
+    return render(request, 'core/report_list.html', {'reports': reports})
+
+
+@teacher_required
+def report_create(request):
+    if request.method == 'POST':
+        form = ReportForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                report = form.save(commit=False)
+                report.user = request.user
+                report.save()
+                ReportDetail.objects.bulk_create([
+                    ReportDetail(report=report, classroom=classroom)
+                    for classroom in form.cleaned_data['classrooms']
+                ])
+            messages.success(request, 'Report submitted.')
+            return redirect('report_list')
+    else:
+        form = ReportForm()
+    return render(request, 'core/report_form.html', {'form': form})
+
+
+@admin_required
+def report_delete(request, pk):
+    report = get_object_or_404(Report, pk=pk)
+    if request.method == 'POST':
+        report.delete()
+        messages.success(request, 'Report deleted.')
+        return redirect('report_list')
+    return render(request, 'core/report_confirm_delete.html', {'report': report})
 
 
 @login_required

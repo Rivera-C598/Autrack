@@ -28,4 +28,8 @@ urlpatterns = [
     path('bookings/', views.booking_list, name='booking_list'),
     path('bookings/add/', views.booking_create, name='booking_create'),
     path('bookings/<int:pk>/cancel/', views.booking_cancel, name='booking_cancel'),
+
+    path('reports/', views.report_list, name='report_list'),
+    path('reports/add/', views.report_create, name='report_create'),
+    path('reports/<int:pk>/delete/', views.report_delete, name='report_delete'),
 ]

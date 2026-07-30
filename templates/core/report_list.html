@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Reports</h2>
+    <a href="{% url 'report_create' %}" class="btn btn-primary">File a Report</a>
+</div>
+
+{% if reports %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Classrooms</th>
+            <th>Description</th>
+            <th>By</th>
+            <th>Date</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in reports %}
+        <tr>
+            <td><span class="badge bg-secondary">{{ r.get_report_type_display }}</span></td>
+            <td>{% for d in r.details.all %}{{ d.classroom }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td>{{ r.description|default:"-"|truncatewords:15 }}</td>
+            <td>{{ r.user }}</td>
+            <td>{{ r.generated_date|date:"M j, Y g:i A" }}</td>
+            <td>
+                {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'report_delete' r.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">No reports yet.</p>
+{% endif %}
+{% endblock %}

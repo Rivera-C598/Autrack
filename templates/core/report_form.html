@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}File a Report{% endblock %}
+{% block content %}
+<h2 class="mb-3">File a Report</h2>
+<form method="post" class="col-md-6">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="mb-3">
+        <label class="form-label">{{ form.report_type.label }}</label>
+        {{ form.report_type.errors }}
+        {{ form.report_type }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label">{{ form.description.label }}</label>
+        {{ form.description.errors }}
+        {{ form.description }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Classrooms this report is about</label>
+        {{ form.classrooms.errors }}
+        <div class="border rounded p-2" style="max-height: 200px; overflow-y: auto;">
+            {{ form.classrooms }}
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <a href="{% url 'report_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
