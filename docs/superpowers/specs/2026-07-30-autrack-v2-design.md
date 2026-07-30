@@ -60,6 +60,12 @@ Filtered on `Classroom.status`, same approach as old project's `vw_rooms_active`
 - [x] Project scaffolded at `C:\Users\user\PycharmProjects\AuTrack`
 - [x] Models written, migrations applied to `autrack_v2`
 - [x] Superuser created, admin login verified (200 OK)
-- [ ] Base bootstrap template + auth views
-- [ ] Classroom CRUD views/templates
-- [ ] 3 stored procs + 2 views in MySQL, wired into Django
+- [x] Secrets moved to `.env` (python-dotenv)
+- [x] Base bootstrap template + register/login/logout/dashboard, verified end to end
+- [x] Classroom CRUD views/templates
+- [x] 3 stored procs (`sp_create_classroom`, `sp_update_classroom`, `sp_delete_classroom`) + 2 views (`vw_classrooms_active`, `vw_classrooms_inactive`) — created via `manage.py setup_sql`, verified end to end (create/update/delete all confirmed via live HTTP requests, not just code review)
+
+## Remaining (not required by grading rubric, nice-to-have if time allows)
+- Building/Department CRUD (currently seeded manually, no UI)
+- Report + ReportDetail UI
+- Bonus stretch: `sp_create_report_with_details` transactional stored proc
