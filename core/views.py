@@ -2,12 +2,13 @@ from functools import wraps
 
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db import connection, transaction
+from django.db import connection, transaction, IntegrityError
+from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 
-from .forms import BookingForm, ClassroomForm, RegisterForm
+from .forms import BookingForm, BuildingForm, ClassroomForm, DepartmentForm, RegisterForm
 from .models import Booking, Classroom, Department, Building, Report
 
 
@@ -60,6 +61,106 @@ def dashboard(request):
         'report_count': Report.objects.count(),
     }
     return render(request, 'core/dashboard.html', context)
+
+
+# -------------------------
+# Department views
+# -------------------------
+
+@login_required
+def department_list(request):
+    departments = Department.objects.select_related('head').all()
+    return render(request, 'core/department_list.html', {'departments': departments})
+
+
+@admin_required
+def department_create(request):
+    if request.method == 'POST':
+        form = DepartmentForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Department created.')
+            return redirect('department_list')
+    else:
+        form = DepartmentForm()
+    return render(request, 'core/department_form.html', {'form': form, 'title': 'Add Department'})
+
+
+@admin_required
+def department_update(request, pk):
+    department = get_object_or_404(Department, pk=pk)
+    if request.method == 'POST':
+        form = DepartmentForm(request.POST, instance=department)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Department updated.')
+            return redirect('department_list')
+    else:
+        form = DepartmentForm(instance=department)
+    return render(request, 'core/department_form.html', {'form': form, 'title': 'Edit Department'})
+
+
+@admin_required
+def department_delete(request, pk):
+    department = get_object_or_404(Department, pk=pk)
+    if request.method == 'POST':
+        try:
+            department.delete()
+            messages.success(request, 'Department deleted.')
+        except ProtectedError:
+            messages.error(request, 'Cannot delete: users are still assigned to this department.')
+        return redirect('department_list')
+    return render(request, 'core/department_confirm_delete.html', {'department': department})
+
+
+# -------------------------
+# Building views
+# -------------------------
+
+@login_required
+def building_list(request):
+    buildings = Building.objects.all()
+    return render(request, 'core/building_list.html', {'buildings': buildings})
+
+
+@admin_required
+def building_create(request):
+    if request.method == 'POST':
+        form = BuildingForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Building created.')
+            return redirect('building_list')
+    else:
+        form = BuildingForm()
+    return render(request, 'core/building_form.html', {'form': form, 'title': 'Add Building'})
+
+
+@admin_required
+def building_update(request, pk):
+    building = get_object_or_404(Building, pk=pk)
+    if request.method == 'POST':
+        form = BuildingForm(request.POST, instance=building)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Building updated.')
+            return redirect('building_list')
+    else:
+        form = BuildingForm(instance=building)
+    return render(request, 'core/building_form.html', {'form': form, 'title': 'Edit Building'})
+
+
+@admin_required
+def building_delete(request, pk):
+    building = get_object_or_404(Building, pk=pk)
+    if request.method == 'POST':
+        try:
+            building.delete()
+            messages.success(request, 'Building deleted.')
+        except ProtectedError:
+            messages.error(request, 'Cannot delete: classrooms still belong to this building.')
+        return redirect('building_list')
+    return render(request, 'core/building_confirm_delete.html', {'building': building})
 
 
 # -------------------------
@@ -124,9 +225,12 @@ def classroom_update(request, pk):
 def classroom_delete(request, pk):
     classroom = get_object_or_404(Classroom, pk=pk)
     if request.method == 'POST':
-        with connection.cursor() as cursor:
-            cursor.callproc('sp_delete_classroom', [classroom.id])
-        messages.success(request, 'Classroom deleted.')
+        try:
+            with connection.cursor() as cursor:
+                cursor.callproc('sp_delete_classroom', [classroom.id])
+            messages.success(request, 'Classroom deleted.')
+        except IntegrityError:
+            messages.error(request, 'Cannot delete: this classroom still has bookings or reports referencing it.')
         return redirect('classroom_list')
     return render(request, 'core/classroom_confirm_delete.html', {'classroom': classroom})
 
