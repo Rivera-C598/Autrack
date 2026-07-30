@@ -65,6 +65,23 @@ Filtered on `Classroom.status`, same approach as old project's `vw_rooms_active`
 - [x] Classroom CRUD views/templates
 - [x] 3 stored procs (`sp_create_classroom`, `sp_update_classroom`, `sp_delete_classroom`) + 2 views (`vw_classrooms_active`, `vw_classrooms_inactive`) — created via `manage.py setup_sql`, verified end to end (create/update/delete all confirmed via live HTTP requests, not just code review)
 
+## Extension beyond the teacher's ERD: real room booking
+
+The teacher's ERD (Users/Departments/Buildings/Classrooms/Reports) has no time/schedule entity — it only tracks inventory + after-the-fact reports. That doesn't answer the actual problem this app exists for: "is this room free at this time." The old React project had a `Schedules` page that looked like booking but was `localStorage`-only mock data with no backend — never solved this for real, either.
+
+Added a **Booking** model on top of the ERD:
+```
+Booking
+  classroom FK (PROTECT)
+  booked_by FK User (PROTECT)
+  date, start_time, end_time
+  purpose
+  status (confirmed/cancelled)
+```
+Conflict-checked on create (`start_time__lt=end AND end_time__gt=start` overlap query, `status='confirmed'` only), re-validated inside `transaction.atomic()` with `select_for_update()` so two simultaneous submissions for the same slot can't both succeed. Availability-check page lets anyone see a classroom's booked slots for a given date before booking.
+
+Verified end to end via live HTTP requests: empty-day availability, book a slot, slot shows as taken, overlapping booking rejected, back-to-back non-overlapping booking succeeds, cancel frees the slot again.
+
 ## Remaining (not required by grading rubric, nice-to-have if time allows)
 - Building/Department CRUD (currently seeded manually, no UI)
 - Report + ReportDetail UI
