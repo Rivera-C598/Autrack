@@ -115,7 +115,7 @@ class BookingForm(forms.ModelForm):
 class AdminUserCreateForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ('username', 'first_name', 'last_name', 'email', 'department', 'role', 'contact_no', 'is_staff')
+        fields = ('username', 'first_name', 'last_name', 'email', 'department', 'contact_no', 'is_staff')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -125,11 +125,20 @@ class AdminUserCreateForm(UserCreationForm):
             else:
                 field.widget.attrs['class'] = 'form-select' if field.widget.__class__.__name__ == 'Select' else 'form-control'
 
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        # Role is a leftover ERD field with no real behavior — Admin-ness is
+        # is_staff (set above), everyone else is just "Teacher" in practice.
+        user.role = 'T'
+        if commit:
+            user.save()
+        return user
+
 
 class UserEditForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ('role', 'department', 'contact_no', 'is_staff', 'is_active')
+        fields = ('department', 'contact_no', 'is_staff', 'is_active')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
