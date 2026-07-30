@@ -8,8 +8,11 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 
-from .forms import BookingForm, BuildingForm, ClassroomForm, DepartmentForm, ProfileForm, ReportForm, RegisterForm
-from .models import Booking, Classroom, Department, Building, Report, ReportDetail
+from .forms import (
+    AdminUserCreateForm, BookingForm, BuildingForm, ClassroomForm, DepartmentForm,
+    ProfileForm, ReportForm, RegisterForm, UserEditForm,
+)
+from .models import Booking, Classroom, Department, Building, Report, ReportDetail, User
 
 
 def _dictfetchall(cursor):
@@ -79,6 +82,64 @@ def profile(request):
     else:
         form = ProfileForm(instance=request.user)
     return render(request, 'core/profile.html', {'form': form})
+
+
+# -------------------------
+# User management views (admin only)
+# -------------------------
+
+@admin_required
+def user_list(request):
+    users = User.objects.select_related('department').order_by('username')
+    return render(request, 'core/user_list.html', {'users': users})
+
+
+@admin_required
+def user_create(request):
+    if request.method == 'POST':
+        form = AdminUserCreateForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'User created.')
+            return redirect('user_list')
+    else:
+        form = AdminUserCreateForm()
+    return render(request, 'core/user_form.html', {'form': form, 'title': 'Add User', 'is_create': True})
+
+
+@admin_required
+def user_update(request, pk):
+    target = get_object_or_404(User, pk=pk)
+    if request.method == 'POST':
+        form = UserEditForm(request.POST, instance=target)
+        if form.is_valid():
+            if target == request.user and not form.cleaned_data['is_staff']:
+                # Don't let an admin strip their own staff access — they'd be
+                # locked out with no one left able to restore it via the UI.
+                form.add_error('is_staff', "You can't remove your own admin access.")
+            else:
+                form.save()
+                messages.success(request, 'User updated.')
+                return redirect('user_list')
+    else:
+        form = UserEditForm(instance=target)
+    return render(request, 'core/user_form.html', {'form': form, 'title': f'Edit {target.username}', 'is_create': False})
+
+
+@admin_required
+def user_delete(request, pk):
+    target = get_object_or_404(User, pk=pk)
+    if request.method == 'POST':
+        if target == request.user:
+            messages.error(request, "You can't delete your own account.")
+            return redirect('user_list')
+        try:
+            target.delete()
+            messages.success(request, 'User deleted.')
+        except ProtectedError:
+            messages.error(request, 'Cannot delete: this user still has bookings or reports on record.')
+        return redirect('user_list')
+    return render(request, 'core/user_confirm_delete.html', {'target': target})
 
 
 # -------------------------
