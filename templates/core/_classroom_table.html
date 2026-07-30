@@ -17,8 +17,10 @@
             <td>{{ c.department_name|default:"-" }}</td>
             <td>{{ c.capacity }}</td>
             <td class="text-end">
+                {% if user.is_staff or user.is_superuser %}
                 <a href="{% url 'classroom_update' c.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
                 <a href="{% url 'classroom_delete' c.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                {% endif %}
             </td>
         </tr>
         {% endfor %}

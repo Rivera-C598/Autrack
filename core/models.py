@@ -15,7 +15,9 @@ class Department(models.Model):
 
 
 class User(AbstractUser):
-    ROLE_CHOICES = (('S', 'Student'), ('T', 'Teacher'), ('A', 'Admin'))
+    # Admin-ness is Django's built-in is_staff/is_superuser, not a role value here
+    # (avoids having two separate, easily-out-of-sync notions of "admin").
+    ROLE_CHOICES = (('S', 'Student'), ('T', 'Teacher'))
     department = models.ForeignKey(
         Department, null=True, blank=True,
         on_delete=models.PROTECT, related_name='users',

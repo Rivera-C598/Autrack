@@ -17,11 +17,24 @@ def _dictfetchall(cursor):
 
 
 def teacher_required(view_func):
+    """Teacher or Admin (staff/superuser) — for booking rooms."""
     @wraps(view_func)
     @login_required
     def wrapper(request, *args, **kwargs):
-        if not (request.user.role in ('T', 'A') or request.user.is_superuser):
+        if not (request.user.role == 'T' or request.user.is_staff or request.user.is_superuser):
             messages.error(request, 'Teachers/Admins only.')
+            return redirect('dashboard')
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+
+def admin_required(view_func):
+    """Admin (staff/superuser) only — for managing classroom inventory."""
+    @wraps(view_func)
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if not (request.user.is_staff or request.user.is_superuser):
+            messages.error(request, 'Admins only.')
             return redirect('dashboard')
         return view_func(request, *args, **kwargs)
     return wrapper
@@ -63,7 +76,7 @@ def classroom_list(request):
     return render(request, 'core/classroom_list.html', {'active': active, 'inactive': inactive})
 
 
-@teacher_required
+@admin_required
 def classroom_create(request):
     if request.method == 'POST':
         form = ClassroomForm(request.POST)
@@ -84,7 +97,7 @@ def classroom_create(request):
     return render(request, 'core/classroom_form.html', {'form': form, 'title': 'Add Classroom'})
 
 
-@teacher_required
+@admin_required
 def classroom_update(request, pk):
     classroom = get_object_or_404(Classroom, pk=pk)
     if request.method == 'POST':
@@ -107,7 +120,7 @@ def classroom_update(request, pk):
     return render(request, 'core/classroom_form.html', {'form': form, 'title': 'Edit Classroom'})
 
 
-@teacher_required
+@admin_required
 def classroom_delete(request, pk):
     classroom = get_object_or_404(Classroom, pk=pk)
     if request.method == 'POST':
