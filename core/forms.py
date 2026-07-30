@@ -6,12 +6,21 @@ from .models import Booking, Classroom, User
 class RegisterForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ('username', 'first_name', 'last_name', 'email', 'department', 'role', 'contact_no')
+        fields = ('username', 'first_name', 'last_name', 'email', 'department', 'contact_no')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-select' if field.widget.__class__.__name__ == 'Select' else 'form-control'
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        # Public registration always creates a Teacher account. Admin role is
+        # granted only by an existing admin via /admin/, never self-selected.
+        user.role = 'T'
+        if commit:
+            user.save()
+        return user
 
 
 class LoginForm(AuthenticationForm):

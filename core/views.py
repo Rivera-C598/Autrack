@@ -1,3 +1,5 @@
+from functools import wraps
+
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import connection, transaction
@@ -12,6 +14,17 @@ from .models import Booking, Classroom, Department, Building, Report
 def _dictfetchall(cursor):
     columns = [col[0] for col in cursor.description]
     return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+
+def teacher_required(view_func):
+    @wraps(view_func)
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if not (request.user.role in ('T', 'A') or request.user.is_superuser):
+            messages.error(request, 'Teachers/Admins only.')
+            return redirect('dashboard')
+        return view_func(request, *args, **kwargs)
+    return wrapper
 
 
 class RegisterView(CreateView):
@@ -50,7 +63,7 @@ def classroom_list(request):
     return render(request, 'core/classroom_list.html', {'active': active, 'inactive': inactive})
 
 
-@login_required
+@teacher_required
 def classroom_create(request):
     if request.method == 'POST':
         form = ClassroomForm(request.POST)
@@ -71,7 +84,7 @@ def classroom_create(request):
     return render(request, 'core/classroom_form.html', {'form': form, 'title': 'Add Classroom'})
 
 
-@login_required
+@teacher_required
 def classroom_update(request, pk):
     classroom = get_object_or_404(Classroom, pk=pk)
     if request.method == 'POST':
@@ -94,7 +107,7 @@ def classroom_update(request, pk):
     return render(request, 'core/classroom_form.html', {'form': form, 'title': 'Edit Classroom'})
 
 
-@login_required
+@teacher_required
 def classroom_delete(request, pk):
     classroom = get_object_or_404(Classroom, pk=pk)
     if request.method == 'POST':
@@ -109,13 +122,13 @@ def classroom_delete(request, pk):
 # Booking views
 # -------------------------
 
-@login_required
+@teacher_required
 def booking_list(request):
     bookings = Booking.objects.filter(booked_by=request.user).select_related('classroom').order_by('-date', '-start_time')
     return render(request, 'core/booking_list.html', {'bookings': bookings})
 
 
-@login_required
+@teacher_required
 def booking_create(request):
     if request.method == 'POST':
         form = BookingForm(request.POST)
@@ -141,7 +154,7 @@ def booking_create(request):
     return render(request, 'core/booking_form.html', {'form': form})
 
 
-@login_required
+@teacher_required
 def booking_cancel(request, pk):
     booking = get_object_or_404(Booking, pk=pk, booked_by=request.user)
     if request.method == 'POST':
