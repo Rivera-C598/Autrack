@@ -26,7 +26,6 @@ urlpatterns = [
     path('availability/', views.classroom_availability, name='classroom_availability'),
 
     path('bookings/', views.booking_list, name='booking_list'),
-    path('bookings/add/', views.booking_create, name='booking_create'),
     path('bookings/<int:pk>/cancel/', views.booking_cancel, name='booking_cancel'),
 
     path('reports/', views.report_list, name='report_list'),

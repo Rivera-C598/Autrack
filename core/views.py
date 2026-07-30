@@ -54,6 +54,11 @@ class RegisterView(CreateView):
 
 @login_required
 def dashboard(request):
+    if request.user.role == 'T' and not (request.user.is_staff or request.user.is_superuser):
+        # Teachers don't manage inventory — send them straight to their
+        # actual task instead of an admin-oriented stats page. (Only redirect
+        # users who actually pass teacher_required, or this loops back here.)
+        return redirect('classroom_availability')
     context = {
         'classroom_count': Classroom.objects.count(),
         'department_count': Department.objects.count(),
@@ -246,32 +251,6 @@ def booking_list(request):
 
 
 @teacher_required
-def booking_create(request):
-    if request.method == 'POST':
-        form = BookingForm(request.POST)
-        if form.is_valid():
-            with transaction.atomic():
-                d = form.cleaned_data
-                # Re-check for conflicts inside the transaction, row-locked,
-                # so two simultaneous submissions for the same slot can't both succeed.
-                conflicts = Booking.objects.select_for_update().filter(
-                    classroom=d['classroom'], date=d['date'], status='confirmed',
-                    start_time__lt=d['end_time'], end_time__gt=d['start_time'],
-                )
-                if conflicts.exists():
-                    form.add_error(None, f"{d['classroom']} was just booked for that time by someone else.")
-                else:
-                    booking = form.save(commit=False)
-                    booking.booked_by = request.user
-                    booking.save()
-                    messages.success(request, 'Room booked.')
-                    return redirect('booking_list')
-    else:
-        form = BookingForm()
-    return render(request, 'core/booking_form.html', {'form': form})
-
-
-@teacher_required
 def booking_cancel(request, pk):
     booking = get_object_or_404(Booking, pk=pk, booked_by=request.user)
     if request.method == 'POST':
@@ -322,10 +301,41 @@ def report_delete(request, pk):
     return render(request, 'core/report_confirm_delete.html', {'report': report})
 
 
-@login_required
+@teacher_required
 def classroom_availability(request):
-    classroom_id = request.GET.get('classroom')
-    date = request.GET.get('date')
+    """Combined check-availability + book-a-room page: picking a classroom
+    and date shows what's already booked right there, and the same form
+    books the free slot — no separate destination needed."""
+    classroom_id = request.GET.get('classroom') or request.POST.get('classroom')
+    date = request.GET.get('date') or request.POST.get('date')
+
+    if request.method == 'POST':
+        form = BookingForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                d = form.cleaned_data
+                # Re-check for conflicts inside the transaction, row-locked,
+                # so two simultaneous submissions for the same slot can't both succeed.
+                conflicts = Booking.objects.select_for_update().filter(
+                    classroom=d['classroom'], date=d['date'], status='confirmed',
+                    start_time__lt=d['end_time'], end_time__gt=d['start_time'],
+                )
+                if conflicts.exists():
+                    form.add_error(None, f"{d['classroom']} was just booked for that time by someone else.")
+                else:
+                    booking = form.save(commit=False)
+                    booking.booked_by = request.user
+                    booking.save()
+                    messages.success(request, 'Room booked.')
+                    return redirect('booking_list')
+    else:
+        initial = {}
+        if classroom_id:
+            initial['classroom'] = classroom_id
+        if date:
+            initial['date'] = date
+        form = BookingForm(initial=initial)
+
     bookings = []
     classroom = None
     if classroom_id and date:
@@ -333,7 +343,9 @@ def classroom_availability(request):
         bookings = Booking.objects.filter(
             classroom=classroom, date=date, status='confirmed'
         ).order_by('start_time')
+
     return render(request, 'core/availability.html', {
+        'form': form,
         'classrooms': Classroom.objects.filter(status='active'),
         'classroom': classroom,
         'date': date,
