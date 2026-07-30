@@ -21,7 +21,11 @@
     <tbody>
         {% for r in reports %}
         <tr>
-            <td><span class="badge bg-secondary">{{ r.get_report_type_display }}</span></td>
+            <td>
+                {% if r.report_type == 'maintenance' %}<span class="badge bg-danger">{{ r.get_report_type_display }}</span>
+                {% elif r.report_type == 'usage' %}<span class="badge bg-info text-dark">{{ r.get_report_type_display }}</span>
+                {% else %}<span class="badge bg-primary">{{ r.get_report_type_display }}</span>{% endif %}
+            </td>
             <td>{% for d in r.details.all %}{{ d.classroom }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
             <td>{{ r.description|default:"-"|truncatewords:15 }}</td>
             <td>{{ r.user }}</td>

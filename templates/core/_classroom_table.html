@@ -12,7 +12,7 @@
     <tbody>
         {% for c in rows %}
         <tr>
-            <td>{{ c.room_number }}</td>
+            <td><i class="bi bi-door-open me-1 text-muted"></i>{{ c.room_number }}</td>
             <td>{{ c.building_name }}</td>
             <td>{{ c.department_name|default:"-" }}</td>
             <td>{{ c.capacity }}</td>
@@ -27,5 +27,5 @@
     </tbody>
 </table>
 {% else %}
-<p class="text-muted mb-0">No classrooms here.</p>
+<p class="text-muted mb-0"><i class="bi bi-inboxes"></i> No classrooms here.</p>
 {% endif %}
