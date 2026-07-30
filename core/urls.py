@@ -8,4 +8,9 @@ urlpatterns = [
     path('register/', views.RegisterView.as_view(), name='register'),
     path('login/', auth_views.LoginView.as_view(template_name='registration/login.html', authentication_form=LoginForm), name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
+
+    path('classrooms/', views.classroom_list, name='classroom_list'),
+    path('classrooms/add/', views.classroom_create, name='classroom_create'),
+    path('classrooms/<int:pk>/edit/', views.classroom_update, name='classroom_update'),
+    path('classrooms/<int:pk>/delete/', views.classroom_delete, name='classroom_delete'),
 ]

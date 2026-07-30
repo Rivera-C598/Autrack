@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Delete Classroom{% endblock %}
+{% block content %}
+<h2 class="mb-3">Delete Classroom</h2>
+<p>Delete room <strong>{{ classroom.room_number }}</strong>? This cannot be undone.</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a href="{% url 'classroom_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

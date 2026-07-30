@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Classrooms{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Classrooms</h2>
+    <a href="{% url 'classroom_create' %}" class="btn btn-primary">Add Classroom</a>
+</div>
+
+<ul class="nav nav-tabs" id="classroomTabs">
+    <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#active-pane">Active ({{ active|length }})</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#inactive-pane">Inactive ({{ inactive|length }})</button>
+    </li>
+</ul>
+
+<div class="tab-content border border-top-0 p-3">
+    <div class="tab-pane fade show active" id="active-pane">
+        {% include "core/_classroom_table.html" with rows=active %}
+    </div>
+    <div class="tab-pane fade" id="inactive-pane">
+        {% include "core/_classroom_table.html" with rows=inactive %}
+    </div>
+</div>
+{% endblock %}
