@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 
-from .forms import BookingForm, BuildingForm, ClassroomForm, DepartmentForm, ReportForm, RegisterForm
+from .forms import BookingForm, BuildingForm, ClassroomForm, DepartmentForm, ProfileForm, ReportForm, RegisterForm
 from .models import Booking, Classroom, Department, Building, Report, ReportDetail
 
 
@@ -66,6 +66,19 @@ def dashboard(request):
         'report_count': Report.objects.count(),
     }
     return render(request, 'core/dashboard.html', context)
+
+
+@login_required
+def profile(request):
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Profile updated.')
+            return redirect('profile')
+    else:
+        form = ProfileForm(instance=request.user)
+    return render(request, 'core/profile.html', {'form': form})
 
 
 # -------------------------

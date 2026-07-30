@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from .models import Booking, Building, Classroom, Department, Report, User
@@ -86,8 +88,14 @@ class BookingForm(forms.ModelForm):
         start_time = cleaned_data.get('start_time')
         end_time = cleaned_data.get('end_time')
 
-        if start_time and end_time and start_time >= end_time:
-            raise forms.ValidationError('End time must be after start time.')
+        if start_time and end_time:
+            if start_time >= end_time:
+                raise forms.ValidationError('End time must be after start time.')
+            duration_minutes = (
+                datetime.combine(date.min, end_time) - datetime.combine(date.min, start_time)
+            ).total_seconds() / 60
+            if duration_minutes < 30:
+                raise forms.ValidationError('Bookings must be at least 30 minutes long.')
 
         if classroom and date and start_time and end_time:
             conflicts = Booking.objects.filter(
@@ -102,6 +110,17 @@ class BookingForm(forms.ModelForm):
                 )
 
         return cleaned_data
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name', 'email', 'contact_no')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
 
 
 class ReportForm(forms.ModelForm):

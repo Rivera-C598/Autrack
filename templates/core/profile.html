@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-person-circle"></i> My Profile</h2>
+<div class="col-md-6">
+    <p class="text-muted">Username: <strong>{{ user.username }}</strong> &middot; Role: <strong>{{ user.get_role_display|default:"-" }}</strong> &middot; Department: <strong>{{ user.department|default:"-" }}</strong></p>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field.errors }}
+                {{ field }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+</div>
+{% endblock %}
