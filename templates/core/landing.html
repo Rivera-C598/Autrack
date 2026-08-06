@@ -37,4 +37,56 @@
         </div>
     </div>
 </div>
+
+<hr class="my-5">
+
+<div class="row align-items-center col-md-10 mx-auto g-5">
+    <div class="col-md-6">
+        <h2>The problem</h2>
+        <p class="text-muted">
+            Not enough classrooms, too many classes needing one. Without a shared
+            source of truth, the same room gets promised to two different people —
+            or worse, everyone just guesses and shows up hoping for the best.
+        </p>
+    </div>
+    <div class="col-md-6">
+        <h2>The fix</h2>
+        <p class="text-muted">
+            One place to check what's actually free and lock it in. The system
+            itself blocks double-booking — no relying on memory, group chats, or
+            a sign-up sheet taped to the door.
+        </p>
+    </div>
+</div>
+
+<hr class="my-5">
+
+<div class="col-md-8 mx-auto">
+    <h2 class="text-center mb-5">How it works</h2>
+    <div class="row g-4">
+        <div class="col-md-4 text-center">
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                 style="width: 3rem; height: 3rem; background: var(--brand); color: white; font-weight: bold;">1</div>
+            <h5>Pick a room and date</h5>
+            <p class="text-muted">See every existing booking for that room, that day, at a glance.</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                 style="width: 3rem; height: 3rem; background: var(--brand); color: white; font-weight: bold;">2</div>
+            <h5>Book the open slot</h5>
+            <p class="text-muted">Set a start and end time. Overlapping an existing booking gets rejected automatically.</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                 style="width: 3rem; height: 3rem; background: var(--brand); color: white; font-weight: bold;">3</div>
+            <h5>Room frees up on its own</h5>
+            <p class="text-muted">Once your time's up, the slot's open for the next person — no manual cleanup needed.</p>
+        </div>
+    </div>
+</div>
+
+<div class="text-center py-5 mt-4">
+    <h3>Ready to stop guessing?</h3>
+    <a href="{% url 'register' %}" class="btn btn-primary btn-lg mt-3">Create an account</a>
+</div>
 {% endblock %}
