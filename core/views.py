@@ -55,8 +55,9 @@ class RegisterView(CreateView):
         return response
 
 
-@login_required
 def dashboard(request):
+    if not request.user.is_authenticated:
+        return render(request, 'core/landing.html')
     if request.user.role == 'T' and not (request.user.is_staff or request.user.is_superuser):
         # Teachers don't manage inventory — send them straight to their
         # actual task instead of an admin-oriented stats page. (Only redirect
